@@ -1,0 +1,108 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Secure View</title>
+    <style>
+        body { 
+            background: #1a1a1a; 
+            margin: 0; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            overflow-x: hidden; 
+        }
+        
+        .container { 
+            position: relative; 
+            width: 100%; 
+            max-width: 800px; 
+            line-height: 0; 
+            user-select: none; 
+            -webkit-user-select: none;
+            box-shadow: 0 0 30px rgba(0,0,0,0.8);
+        }
+
+        canvas { 
+            width: 100%; 
+            display: block; 
+            border: none; 
+            margin-bottom: -1px; 
+        }
+
+        /* --- لایه محافظ نامرئی (Stealth Grid) --- */
+        /* این لایه یک بافت نقطه‌ای بسیار ریز ایجاد می‌کند که خواندن را سخت نمی‌کند 
+           اما کیفیت فایل را برای چاپ و ادیت پایین می‌آورد */
+        .stealth-layer {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 50;
+            opacity: 0.15; /* شدت بسیار کم (۱۵ درصد) برای راحتی چشم */
+            
+            /* ایجاد الگوی نقطه‌ای ریز (1px) */
+            background-image: radial-gradient(rgba(0,0,0,0.8) 1px, transparent 1px);
+            background-size: 3px 3px; /* فاصله نقاط ۳ پیکسل */
+        }
+
+        /* لایه‌ی دوم برای ایجاد تداخل در فشرده‌سازی */
+        .stealth-layer::after {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: repeating-linear-gradient(
+                45deg,
+                rgba(255, 255, 255, 0.05) 0px,
+                rgba(255, 255, 255, 0.05) 1px,
+                transparent 1px,
+                transparent 4px
+            );
+        }
+
+        .blur-lock { filter: blur(15px) grayscale(100%) !important; }
+    </style>
+</head>
+<body oncontextmenu="return false;">
+
+    <div class="container" id="comicBox">
+        <div class="stealth-layer"></div>
+    </div>
+
+    <script>
+        const encryptedImages = ['img_pw8qzb9re.jpg', 'img_yd3d6fapt.jpg', 'img_xm098uepv.jpg', 'img_g7pvnv0cg.jpg', 'img_ag7wyl3r2.jpg', 'img_gc14c36lz.jpg', 'img_ol6ioc8ur.jpg', 'img_zkalyq460.jpg', 'img_ni1cdh8qc.jpg', 'img_zh81ptz6a.jpg']; 
+        const container = document.getElementById('comicBox');
+
+        encryptedImages.forEach(src => {
+            let canvas = document.createElement('canvas');
+            let ctx = canvas.getContext('2d');
+            let img = new Image();
+            img.onload = function() {
+                canvas.width = img.width;
+                canvas.height = img.height;
+                ctx.drawImage(img, 0, 0);
+            };
+            img.src = src;
+            container.appendChild(canvas);
+        });
+
+        // جلوگیری از کلیدهای اسکرین‌شات دسکتاپ
+        window.addEventListener('keydown', e => {
+            if (e.ctrlKey || e.keyCode == 123 || e.key == "PrintScreen") {
+                e.preventDefault();
+                alert('Protected Content');
+            }
+        });
+
+        // مکانیزم بلور شدن سریع هنگام خروج
+        window.addEventListener('blur', () => document.body.classList.add('blur-lock'));
+        window.addEventListener('focus', () => document.body.classList.remove('blur-lock'));
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) document.body.classList.add('blur-lock');
+            else document.body.classList.remove('blur-lock');
+        });
+    </script>
+</body>
+</html>
+    
